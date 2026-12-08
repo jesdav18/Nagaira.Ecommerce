@@ -1,49 +1,52 @@
-<div class="auth-page">
+<div class="auth-page register-page">
   <div class="auth-card">
     <div class="auth-header">
-      <h1 class="auth-title">Crear Cuenta</h1>
-      <p class="auth-subtitle">Únete a Nagaira hoy mismo</p>
+      <h1 class="auth-title">Crear cuenta</h1>
+      <p class="auth-subtitle">Ingresa tus datos para registrarte.</p>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
       @if (error()) {
-        <div class="error-message">
+        <div class="error-message" role="alert">
           {{ error() }}
         </div>
       }
 
+      <div class="register-fields">
       <div class="form-group">
         <label for="firstName" class="form-label">Nombre</label>
-        <input type="text" id="firstName" formControlName="firstName" class="form-input" placeholder="Escriba su primer y segundo nombre">
+        <input type="text" id="firstName" formControlName="firstName" class="form-input" autocomplete="given-name" placeholder="Tus nombres" required>
       </div>
 
       <div class="form-group">
         <label for="lastName" class="form-label">Apellido</label>
-        <input type="text" id="lastName" formControlName="lastName" class="form-input" placeholder="Escriba su primer y segundo apellido">
+        <input type="text" id="lastName" formControlName="lastName" class="form-input" autocomplete="family-name" placeholder="Tus apellidos" required>
       </div>
 
       <div class="form-group">
-        <label for="email" class="form-label">Email</label>
-        <input type="email" id="email" formControlName="email" class="form-input" placeholder="tu@email.com">
+        <label for="email" class="form-label">Correo electrónico</label>
+        <input type="email" id="email" formControlName="email" class="form-input" autocomplete="email" placeholder="nombre@correo.com" required>
       </div>
 
       <div class="form-group">
         <label for="phoneNumber" class="form-label">Teléfono</label>
-        <input type="tel" id="phoneNumber" formControlName="phoneNumber" class="form-input" placeholder="+504...">
+        <input type="tel" id="phoneNumber" formControlName="phoneNumber" class="form-input" autocomplete="tel" placeholder="+504 0000 0000" required>
+      </div>
       </div>
 
       <div class="form-group">
         <label for="password" class="form-label">Contraseña</label>
-        <input type="password" id="password" formControlName="password" class="form-input" placeholder="••••••••">
+        <input type="password" id="password" formControlName="password" class="form-input" autocomplete="new-password" aria-describedby="password-hint" required minlength="6">
+        <small id="password-hint" class="password-hint">Usa al menos 6 caracteres.</small>
       </div>
 
       <button type="submit" class="btn btn-primary btn-auth" [disabled]="loading()">
-        {{ loading() ? 'Creando cuenta...' : 'Registrarse' }}
+        {{ loading() ? 'Creando cuenta...' : 'Crear cuenta' }}
       </button>
     </form>
 
     <div class="auth-footer">
-      ¿Ya tienes cuenta? <a routerLink="/login" class="auth-link">Inicia sesión aquí</a>
+      ¿Ya tienes cuenta? <a routerLink="/login" class="auth-link">Iniciar sesión</a>
     </div>
   </div>
 </div>

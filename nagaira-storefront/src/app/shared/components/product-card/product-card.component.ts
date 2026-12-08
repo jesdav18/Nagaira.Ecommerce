@@ -32,6 +32,10 @@ export class ProductCardComponent implements OnChanges {
   private touchStartY: number | null = null;
   private imageWasSwiped = false;
 
+  get cartQuantity(): number {
+    return this.cartService.cartItems().find(item => item.product.id === this.product.id)?.quantity ?? 0;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['product']) {
       this.selectedImageIndex.set(0);
@@ -120,9 +124,33 @@ export class ProductCardComponent implements OnChanges {
     return isVirtualStock(this.product);
   }
 
+  get canAddToCart(): boolean {
+    return this.isVirtual || this.cartQuantity < (this.stock ?? 0);
+  }
+
+  setCartQuantity(quantity: number): void {
+    if (!Number.isFinite(quantity)) return;
+    const limit = this.isVirtual ? Number.MAX_SAFE_INTEGER : (this.stock ?? 0);
+    const next = Math.min(Math.max(Math.trunc(quantity), 0), limit);
+    if (next === this.cartQuantity) return;
+    if (this.cartQuantity === 0 && next > 0) {
+      this.cartService.addToCart(this.product, next);
+    } else {
+      this.cartService.updateQuantity(this.product.id, next);
+    }
+  }
+
+  editCartQuantity(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.setCartQuantity(input.valueAsNumber);
+    input.value = String(this.cartQuantity);
+  }
+
   addToCart(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+
+    if (!this.canAddToCart) return;
 
     this.addingToCart = true;
     this.cartService.addToCart(this.product, 1);

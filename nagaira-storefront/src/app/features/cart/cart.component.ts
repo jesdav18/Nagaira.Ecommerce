@@ -29,9 +29,12 @@ export class CartComponent {
   includeShippingInQuote = signal(false);
   quoteShippingAmount = signal(0);
 
+  get canGenerateQuote(): boolean {
+    return this.authService.isAuthenticated() && this.authService.currentUser()?.role === 'SuperAdmin';
+  }
+
   get canManageQuoteShipping(): boolean {
-    const role = this.authService.currentUser()?.role;
-    return role === 'Admin' || role === 'SuperAdmin';
+    return this.canGenerateQuote;
   }
 
   updateQuantity(productId: string, quantity: number): void {
@@ -169,7 +172,7 @@ export class CartComponent {
   }
 
   async generateQuotePdf(): Promise<void> {
-    if (this.generatingQuote()) {
+    if (!this.canGenerateQuote || this.generatingQuote()) {
       return;
     }
     const items = this.cartService.cartItems();

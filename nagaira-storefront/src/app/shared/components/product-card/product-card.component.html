@@ -36,17 +36,27 @@
     <p class="product-category">{{ product.categoryName }}</p>
     <h3 class="product-name"><a [routerLink]="['/p', product.slug]">{{ product.name }}</a></h3>
 
-    <div class="product-pricing">
+    <div class="price-quantity-row">
+      <div class="product-pricing">
       @if (hasDiscount) {
         <span class="price-original">{{ basePrice | appCurrency:'1.2-2' }}</span>
       }
       <span class="price-current">{{ finalPrice | appCurrency:'1.2-2' }}</span>
+      </div>
+      <div class="quantity-control" role="group" [attr.aria-label]="'Cantidad de ' + product.name + ' en el carrito'">
+        <button type="button" (click)="setCartQuantity(cartQuantity - 1)" [disabled]="cartQuantity === 0" aria-label="Quitar una unidad">−</button>
+        <input type="number" inputmode="numeric" min="0" step="1"
+          [attr.max]="stock" [value]="cartQuantity"
+          [attr.aria-label]="'Cantidad de ' + product.name + ' en el carrito'"
+          (change)="editCartQuantity($event)" (keydown.enter)="$any($event.target).blur()">
+        <button type="button" (click)="setCartQuantity(cartQuantity + 1)" [disabled]="!canAddToCart" aria-label="Agregar una unidad">+</button>
+      </div>
     </div>
 
     <button
       class="btn-add-cart"
       (click)="addToCart($event)"
-      [disabled]="(!isVirtual && stock === 0) || addingToCart"
+      [disabled]="!canAddToCart || addingToCart"
       [class.adding]="addingToCart">
       @if (addingToCart) {
         <span>Agregado</span>

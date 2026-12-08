@@ -63,12 +63,7 @@
               </div>
             } @else {
               <div class="account-content">
-                <div>
-                  <span class="account-badge guest">Compra como invitado</span>
-                  <div style="height: 10px;"></div>
-                  <h3>No necesitas registrarte.</h3>
-                  <p>Podés completar la compra en segundos. Con cuenta accedés a ofertas mucho mejores y checkout más rápido.</p>
-                </div>
+                <p class="guest-note">Puedes comprar sin crear una cuenta.</p>
                 <div class="account-actions">
                   <a routerLink="/login" class="link-button">Iniciar sesión</a>
                   <a routerLink="/register" class="link-button secondary">Crear cuenta</a>
@@ -77,58 +72,7 @@
             }
           </div>
 
-          <form [formGroup]="shippingForm" class="shipping-form">
-            <div class="section-card">
-              <h2>Contacto</h2>
-              @if (isAuthenticated() && hasProfileContact()) {
-                <div class="profile-summary">
-                  <div>
-                    <span class="summary-label">Teléfono</span>
-                    <span class="summary-value">{{ shippingForm.get('phone')?.value }}</span>
-                  </div>
-                </div>
-              } @else {
-                <div class="form-group">
-                  <label>Teléfono</label>
-                  <input type="tel" formControlName="phone" class="form-input" placeholder="0000-0000">
-                </div>
-                <p class="hint-text">Este es el único dato obligatorio para poder contactarte por tu pedido.</p>
-              }
-            </div>
 
-            <div class="section-card">
-              <h2>Datos opcionales</h2>
-              <p class="hint-text">Si quieres, puedes dejar nombre, correo y dirección para agilizar la entrega.</p>
-              <div class="form-group">
-                <label>Nombre completo</label>
-                <input type="text" formControlName="fullName" class="form-input" placeholder="Escribe tu nombre completo">
-              </div>
-              <div class="form-group">
-                <label>Correo electrónico</label>
-                <input type="email" formControlName="email" class="form-input" placeholder="correo@ejemplo.com">
-              </div>
-              <div class="form-group">
-                <label>Dirección</label>
-                <input type="text" formControlName="address" class="form-input" placeholder="Escribe tu dirección">
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Ciudad</label>
-                  <input type="text" formControlName="city" class="form-input" placeholder="Ciudad">
-                </div>
-                <div class="form-group">
-                  <label>Código postal</label>
-                  <input type="text" formControlName="zipCode" class="form-input" placeholder="00000">
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>País</label>
-                <input type="text" formControlName="country" class="form-input" placeholder="Pais">
-              </div>
-            </div>
-          </form>
 
           <div class="payment-section">
             <h2>Método de pago</h2>
@@ -138,6 +82,7 @@
                 <span>Cargando métodos de pago...</span>
               </div>
             } @else {
+              <div class="payment-methods-grid">
               @for (method of paymentMethods(); track method.id) {
                 <div
                   class="payment-method"
@@ -171,67 +116,26 @@
                   }
                 </div>
               }
+              </div>
               @if (selectedPaymentMethod()) {
                 @if (selectedPaymentIsCashOnDelivery()) {
                   <div class="cash-delivery-notice">
-                    <strong>Costo adicional por pago contra entrega</strong>
+                    <strong>Condiciones del pago contra entrega</strong>
+                    <p>Para realizar un pedido con pago contra entrega, debes pagar el <strong>50% por adelantado</strong>. El 50% restante se paga al recibir tu pedido.</p>
                     <p>Por políticas de la empresa de transporte, este método cobra un 4% adicional sobre el valor de la factura.</p>
                   </div>
                 }
                 @if (selectedPaymentIsTransfer()) {
                   <div class="transfer-details">
                     <strong>Datos para transferencia</strong>
-                    @if (hasAccountDetails(selectedPaymentMethod()!)) {
-                      <div class="transfer-account-list">
-                        @if (selectedPaymentMethod()!.bankName) {
-                          <div>
-                            <span>Banco</span>
-                            <b>{{ selectedPaymentMethod()!.bankName }}</b>
-                          </div>
-                        }
-                        @if (selectedPaymentMethod()!.accountNumber) {
-                          <div>
-                            <span>Número de cuenta</span>
-                            <b>{{ selectedPaymentMethod()!.accountNumber }}</b>
-                          </div>
-                        }
-                        @if (selectedPaymentMethod()!.accountHolderName) {
-                          <div>
-                            <span>Titular</span>
-                            <b>{{ selectedPaymentMethod()!.accountHolderName }}</b>
-                          </div>
-                        }
-                        @if (selectedPaymentMethod()!.walletProvider || selectedPaymentMethod()!.walletNumber) {
-                          <div>
-                            <span>Billetera</span>
-                            <b>{{ selectedPaymentMethod()!.walletProvider }} {{ selectedPaymentMethod()!.walletNumber }}</b>
-                          </div>
-                        }
-                      </div>
-                    } @else {
-                      <p>Los números de cuenta aún no están configurados en el sistema. Escríbenos por WhatsApp para recibirlos antes de hacer el depósito.</p>
-                    }
-                    <div class="proof-upload">
-                      <label for="paymentProof">Comprobante de transferencia</label>
-                      <input
-                        id="paymentProof"
-                        type="file"
-                        accept="image/*"
-                        (change)="onPaymentProofFileSelected($event)"
-                        [disabled]="savingPaymentProof() || loading()">
-                      @if (selectedPaymentProofFileName()) {
-                        <small>{{ selectedPaymentProofFileName() }}</small>
-                      } @else {
-                        <small>Sube una imagen del comprobante antes de enviarlo por WhatsApp.</small>
-                      }
-                    </div>
-                    <button
-                      type="button"
+                    <p>Consulta nuestras cuentas bancarias por WhatsApp antes de realizar el depósito o la transferencia.</p>
+                    <a
                       class="btn btn-block whatsapp-proof-btn"
-                      (click)="sendPaymentProofByWhatsApp($event)"
-                      [disabled]="savingPaymentProof() || loading()">
-                      {{ savingPaymentProof() ? 'Guardando comprobante...' : 'Enviar comprobante por WhatsApp' }}
-                    </button>
+                      [href]="bankAccountsWhatsAppUrl"
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      Consultar cuentas por WhatsApp
+                    </a>
                   </div>
                 }
                 @if (selectedPaymentMethod()!.qrCodeUrl) {
@@ -249,10 +153,77 @@
               }
             }
           </div>
+
+          <form [formGroup]="shippingForm" class="shipping-form">
+            <div class="customer-tabs" role="tablist" aria-label="Datos del cliente" (keydown)="onCustomerTabKeydown($event)">
+              <button type="button" role="tab" id="customer-tab-contact" aria-controls="customer-panel-contact"
+                [attr.aria-selected]="customerTab() === 'contact'" [tabIndex]="customerTab() === 'contact' ? 0 : -1"
+                (click)="customerTab.set('contact')">Contacto</button>
+              <button type="button" role="tab" id="customer-tab-optional" aria-controls="customer-panel-optional"
+                [attr.aria-selected]="customerTab() === 'optional'" [tabIndex]="customerTab() === 'optional' ? 0 : -1"
+                (click)="customerTab.set('optional')">Datos opcionales</button>
+            </div>
+            <div class="section-card customer-panel" role="tabpanel" id="customer-panel-contact"
+              aria-labelledby="customer-tab-contact" [hidden]="customerTab() !== 'contact'">
+              @if (isAuthenticated() && hasProfileContact()) {
+                <div class="profile-summary">
+                  <div>
+                    <span class="summary-label">Teléfono</span>
+                    <span class="summary-value">{{ shippingForm.get('phone')?.value }}</span>
+                  </div>
+                </div>
+              } @else {
+                <div class="form-group">
+                  <label>Teléfono</label>
+                  <input type="tel" formControlName="phone" class="form-input" placeholder="0000-0000">
+                </div>
+                <p class="hint-text">Este es el único dato obligatorio para poder contactarte por tu pedido.</p>
+              }
+            </div>
+
+            <div class="section-card customer-panel" role="tabpanel" id="customer-panel-optional"
+              aria-labelledby="customer-tab-optional" [hidden]="customerTab() !== 'optional'">
+              <p class="hint-text">Si quieres, puedes dejar nombre, correo y dirección para agilizar la entrega.</p>
+              <div class="form-group">
+                <label>Nombre completo</label>
+                <input type="text" formControlName="fullName" class="form-input" placeholder="Escribe tu nombre completo">
+              </div>
+              <div class="form-group">
+                <label>Correo electrónico</label>
+                <input type="email" formControlName="email" class="form-input" placeholder="correo@ejemplo.com">
+              </div>
+              <div class="form-group">
+                <label>Dirección</label>
+                <input type="text" formControlName="address" class="form-input" placeholder="Escribe tu dirección">
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Ciudad</label>
+                  <input type="text" formControlName="city" class="form-input" placeholder="Ciudad">
+                </div>
+                <div class="form-group">
+                  <label>Código postal</label>
+                  <input type="text" formControlName="zipCode" class="form-input" placeholder="00000">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>País</label>
+                <input type="text" formControlName="country" class="form-input" placeholder="Pais">
+              </div>
+            </div>
+          </form>
         </div>
 
         <div class="order-summary-sidebar">
-          <h2>Tu pedido</h2>
+          <div class="summary-heading">
+            <div>
+              <h2>Tu pedido</h2>
+              <span>{{ cartService.itemCount() }} {{ cartService.itemCount() === 1 ? 'unidad' : 'unidades' }}</span>
+            </div>
+            <a routerLink="/cart">Editar carrito</a>
+          </div>
 
           <div class="summary-items">
             @for (item of cartService.cartItems(); track item.product.id) {
@@ -323,8 +294,11 @@
             class="btn btn-primary btn-block place-order-btn"
             (click)="onSubmit()"
             [disabled]="loading() || !sessionReady() || shippingForm.invalid">
-            {{ loading() ? 'Procesando...' : (!sessionReady() ? 'Validando sesión...' : 'Ejecutar compra') }}
+            {{ loading() ? 'Procesando...' : (!sessionReady() ? 'Validando sesión...' : 'Confirmar pedido') }}
           </button>
+          @if (shippingForm.get('phone')?.invalid) {
+            <p class="summary-contact-hint">Completa tu teléfono en Contacto para confirmar el pedido.</p>
+          }
 
           <div class="checkout-option-divider">
             <span>o</span>
@@ -335,7 +309,8 @@
             [href]="whatsAppCheckoutUrl()"
             target="_blank"
             rel="noopener">
-            Completar mi pedido en WhatsApp
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+            Pedir por WhatsApp
           </a>
         </div>
       </div>

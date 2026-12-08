@@ -1,0 +1,16 @@
+@if (cart.itemCount() > 0) {
+  <div class="cart-bar-space" aria-hidden="true"></div>
+  <section class="cart-order-bar" aria-label="Resumen del carrito">
+    <div class="cart-order-bar-inner">
+      <a class="cart-total" routerLink="/cart" aria-label="Ver carrito">
+        <span>Total de productos · {{ cart.itemCount() }}</span>
+        <strong aria-live="polite" aria-atomic="true">{{ total() | appCurrency }}</strong>
+        <small>Envío por confirmar</small>
+      </a>
+      <a class="whatsapp-order" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+        <span>Pedir por WhatsApp</span>
+      </a>
+    </div>
+  </section>
+}
