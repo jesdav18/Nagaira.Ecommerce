@@ -1,5 +1,6 @@
 <div class="checkout-page">
   <div class="container">
+    <app-checkout-progress [active]="success() ? 3 : mobileSection()" (sectionSelected)="goToMobileSection($event)" />
     @if (success()) {
       <div class="success-card">
         <div class="success-icon" aria-hidden="true"></div>
@@ -40,7 +41,7 @@
     } @else {
       <div class="checkout-hero">
         <div>
-          <h1 class="page-title">Finalizar compra</h1>
+          <h1 class="page-title"><span class="desktop-checkout-title">Finalizar compra</span><span class="mobile-step-content">{{ mobileSection() === 1 ? 'Datos del pedido' : 'Pago' }}</span></h1>
         </div>
         <div class="hero-steps">
           <span class="step-chip active">1. Dirección</span>
@@ -49,7 +50,7 @@
         </div>
       </div>
 
-      <div class="checkout-grid">
+      <div class="checkout-grid" [class.mobile-order-step]="mobileSection() === 1" [class.mobile-payment-step]="mobileSection() === 2">
         <div class="checkout-form-section">
           <div class="account-card" [class.is-guest]="!isAuthenticated()">
             @if (isAuthenticated()) {
@@ -214,9 +215,21 @@
               </div>
             </div>
           </form>
+          <div class="mobile-step-content mobile-step-actions">
+            @if (mobileSection() === 1) {
+              @if (mobileStepError()) {
+                <p class="error-alert" role="alert">{{ mobileStepError() }}</p>
+              }
+              <button type="button" class="btn btn-primary btn-block" (click)="goToMobileSection(2)">Continuar a pago →</button>
+              <a routerLink="/cart">Volver a productos</a>
+            } @else {
+              <button type="button" class="step-back" (click)="goToMobileSection(1)">← Volver a los datos del pedido</button>
+            }
+          </div>
         </div>
 
-        <div class="order-summary-sidebar">
+        <div class="order-summary-sidebar" [class.mobile-summary-open]="mobileSummaryExpanded()">
+          <div class="summary-detail-content" id="checkout-summary-detail">
           <div class="summary-heading">
             <div>
               <h2>Tu pedido</h2>
@@ -225,7 +238,7 @@
             <a routerLink="/cart">Editar carrito</a>
           </div>
 
-          <div class="summary-items">
+          <div class="summary-items" id="checkout-summary-products" [class.mobile-expanded]="mobileSummaryExpanded()">
             @for (item of cartService.cartItems(); track item.product.id) {
               <div class="summary-item">
                 <div class="item-info">
@@ -282,6 +295,22 @@
             @if (discountTotal() > 0) {
               <small class="summary-note">Descuento estimado; el total final se confirma al pagar.</small>
             }
+          </div>
+
+          </div>
+
+          <div class="mobile-step-content mobile-payment-footer">
+            <button type="button" class="payment-total-toggle"
+              [attr.aria-expanded]="mobileSummaryExpanded()" aria-controls="checkout-summary-detail"
+              (click)="mobileSummaryExpanded.set(!mobileSummaryExpanded())">
+              <span>Total <i class="fa-solid" [class.fa-chevron-up]="!mobileSummaryExpanded()" [class.fa-chevron-down]="mobileSummaryExpanded()" aria-hidden="true"></i></span>
+              <strong>{{ orderGrandTotal() | appCurrency:'1.2-2' }}</strong>
+              <small>{{ mobileSummaryExpanded() ? 'Ocultar detalle' : 'Ver detalle' }}</small>
+            </button>
+            <button type="button" class="btn btn-primary mobile-confirm-order"
+              (click)="onSubmit()" [disabled]="loading() || !sessionReady() || shippingForm.invalid">
+              {{ loading() ? 'Procesando...' : (!sessionReady() ? 'Validando sesión...' : 'Confirmar pedido') }}
+            </button>
           </div>
 
           @if (error()) {

@@ -214,3 +214,7 @@ input, textarea, select {
 @media (max-width: 340px) {
   :root { --page-gutter: 0.625rem; }
 }
+/* The mobile payment step provides its own fixed total and order actions. */
+@media (max-width: 640px) {
+  app-root:has(.mobile-payment-step) app-cart-order-bar { display: none; }
+}
