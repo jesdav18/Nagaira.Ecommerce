@@ -13,15 +13,34 @@ import { CreateOrderRequest, Order, Product } from '../../core/models/models';
 import { getProductDisplayPriceByQuantity, getProductOfferPrice } from '../../core/utils/product.utils';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { environment } from '../../../environments/environment';
+import { CheckoutProgressComponent } from '../../shared/components/checkout-progress/checkout-progress.component';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, AppCurrencyPipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AppCurrencyPipe, CheckoutProgressComponent],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.css']
 })
 export class CheckoutComponent implements OnInit {
+  readonly mobileSection = signal(1);
+  readonly mobileStepError = signal('');
+  readonly mobileSummaryExpanded = signal(false);
+
+  goToMobileSection(section: number): void {
+    if (section !== 1 && section !== 2) return;
+    if (section === 2 && this.shippingForm.invalid) {
+      this.shippingForm.markAllAsTouched();
+      this.mobileStepError.set('Completa tu teléfono y revisa los datos ingresados para continuar.');
+      this.mobileSection.set(1);
+      this.customerTab.set(this.shippingForm.get('phone')?.invalid ? 'contact' : 'optional');
+      return;
+    }
+    this.mobileStepError.set('');
+    this.mobileSection.set(section);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   readonly customerTab = signal<'contact' | 'optional'>('contact');
 
   onCustomerTabKeydown(event: KeyboardEvent): void {

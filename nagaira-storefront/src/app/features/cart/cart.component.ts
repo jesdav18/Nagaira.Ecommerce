@@ -11,11 +11,12 @@ import { NotificationService } from '../../core/services/notification.service';
 import { QuoteService } from '../../core/services/quote.service';
 import Swal from 'sweetalert2';
 import { firstValueFrom } from 'rxjs';
+import { CheckoutProgressComponent } from '../../shared/components/checkout-progress/checkout-progress.component';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, RouterLink, AppCurrencyPipe],
+  imports: [CommonModule, RouterLink, AppCurrencyPipe, CheckoutProgressComponent],
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.css']
 })
