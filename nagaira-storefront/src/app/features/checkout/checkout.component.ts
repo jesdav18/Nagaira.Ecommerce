@@ -22,6 +22,17 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['./checkout.component.css']
 })
 export class CheckoutComponent implements OnInit {
+  readonly customerTab = signal<'contact' | 'optional'>('contact');
+
+  onCustomerTabKeydown(event: KeyboardEvent): void {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 'contact' : event.key === 'End' ? 'optional'
+      : this.customerTab() === 'contact' ? 'optional' : 'contact';
+    this.customerTab.set(next);
+    (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(`#customer-tab-${next}`)?.focus();
+  }
+
   private readonly freeShippingThreshold = 700;
   private readonly standardShippingCost = 100;
 
@@ -116,6 +127,7 @@ export class CheckoutComponent implements OnInit {
     return message.replaceAll('{amount}', this.formatMoney(this.freeShippingRemaining()));
   });
   whatsAppCheckoutUrl = computed(() => this.buildWhatsAppCheckoutUrl());
+  readonly bankAccountsWhatsAppUrl = `https://wa.me/${environment.whatsappCheckoutPhone}?text=${encodeURIComponent('Hola, quiero realizar un pedido. ¿Me pueden compartir las cuentas bancarias para hacer el depósito o la transferencia?')}`;
   selectedPaymentIsTransfer = computed(() => {
     const method = this.selectedPaymentMethod();
     return method ? this.isTransferPaymentMethod(method) : false;

@@ -5,11 +5,12 @@ import { FooterComponent } from './shared/components/footer/footer.component';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { AnalyticsService } from './core/services/analytics.service';
+import { CartOrderBarComponent } from './shared/components/cart-order-bar/cart-order-bar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, CommonModule],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, CommonModule, CartOrderBarComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
