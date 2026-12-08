@@ -1,26 +1,66 @@
-<section class="featured-section">
+﻿<section class="featured-section" aria-labelledby="featured-title">
   <div class="container">
     <div class="section-header">
-      <div>
-        <h2 class="section-title">Productos destacados</h2>
-      </div>
-      <a routerLink="/products" class="view-all">
-        Ver todos
-      </a>
+      <h2 id="featured-title" class="section-title">Productos destacados</h2>
+      <a routerLink="/products" class="view-all">Ver todos <span aria-hidden="true">↗</span></a>
     </div>
 
     @if (loading()) {
-      <div class="loading-grid">
-        @for (i of [1,2,3,4,5,6,7,8]; track i) {
-          <div class="skeleton-card"></div>
+      <div class="loading-stage" role="status"><span>Cargando productos destacados…</span></div>
+    } @else {
+    @if (activeProduct(); as product) {
+      <div class="showcase" role="region" aria-roledescription="carrusel" aria-label="Productos destacados"
+        (keydown)="onKeydown($event)">
+        <div class="product-stage" tabindex="0" aria-label="Usa las flechas izquierda y derecha para explorar los productos"
+          (pointerdown)="onPointerDown($event)" (pointerup)="onPointerUp($event)"
+          (pointercancel)="cancelPointer()" (pointerleave)="cancelPointer()" (wheel)="onWheel($event)">
+          <div class="stage-orbit" aria-hidden="true"><span>DESCUBRE · ELIGE · DISFRUTA</span></div>
+          @for (item of featuredProducts(); track item.id; let i = $index) {
+            <button type="button" class="floating-product" [class.is-active]="offset(i) === 0"
+              [class.is-hidden]="offset(i) < -2 || offset(i) > 2"
+              [style.--offset]="offset(i)" [style.--distance]="offset(i) < 0 ? -offset(i) : offset(i)"
+              [style.z-index]="5 - (offset(i) < 0 ? -offset(i) : offset(i))"
+              [attr.tabindex]="offset(i) === 0 ? 0 : -1"
+              [attr.aria-hidden]="offset(i) < -2 || offset(i) > 2 ? true : null"
+              [attr.aria-label]="'Seleccionar ' + item.name" (click)="select(i)">
+              <img [src]="imageFor(item)" [alt]="item.name" draggable="false">
+            </button>
+          }
+        </div>
+        <div class="product-details" aria-live="polite" aria-atomic="true">
+          <p class="product-category">{{ product.categoryName }}</p>
+          <h3><a [routerLink]="['/p', product.slug]">{{ product.name }}</a></h3>
+          <div class="product-price">
+            @if (offerFor(product) !== null) {
+              <del>{{ priceFor(product) | appCurrency:'1.2-2' }}</del>
+            }
+            <strong>{{ (offerFor(product) ?? priceFor(product)) | appCurrency:'1.2-2' }}</strong>
+          </div>
+          <div class="product-actions">
+            <a class="detail-link" [routerLink]="['/p', product.slug]">Ver producto <span aria-hidden="true">↗</span></a>
+            <button type="button" class="add-cart" [disabled]="!inStock(product) || addedProductId() === product.id" (click)="addToCart(product)">
+              {{ !inStock(product) ? 'Agotado' : addedProductId() === product.id ? 'Agregado al carrito' : 'Agregar al carrito' }}
+            </button>
+          </div>
+        </div>
+        @if (featuredProducts().length > 1) {
+          <div class="carousel-controls">
+            <button type="button" class="arrow" aria-label="Producto anterior" (click)="move(-1)">←</button>
+            <div class="pagination" aria-label="Elegir producto">
+              @for (item of featuredProducts(); track item.id; let i = $index) {
+                <button type="button" class="dot" [class.is-active]="i === activeIndex()"
+                  [attr.aria-current]="i === activeIndex() ? 'true' : null"
+                  [attr.aria-label]="'Mostrar ' + item.name" (click)="activeIndex.set(i)"></button>
+              }
+            </div>
+            <button type="button" class="arrow" aria-label="Producto siguiente" (click)="move(1)">→</button>
+          </div>
+          <p class="gesture-hint">Desliza para descubrir más</p>
         }
       </div>
     } @else {
-      <div class="products-grid">
-        @for (product of featuredProducts(); track product.id) {
-          <app-product-card [product]="product" layout="wide" />
-        }
-      </div>
+      <p class="empty-state">Pronto encontrarás aquí nuestros productos destacados.</p>
+    }
     }
   </div>
 </section>
