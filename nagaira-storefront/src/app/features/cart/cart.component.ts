@@ -293,7 +293,7 @@ export class CartComponent {
         <img class="brand-logo" src="${this.escapeHtml(logoUrl)}" alt="Nagaira" />
       </div>
       <div class="muted">hello@nagaira.com</div>
-      <div class="muted">+504 9201-6464</div>
+      <div class="muted">+504 9361-8149</div>
     </div>
   </div>
 
